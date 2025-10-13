@@ -1,7 +1,7 @@
 use std::io;
 
 use oneone::{
-    DecompressError, HeaderStruct, HttpReadError, InfoLine, ParseBodyHeaders
+    DecompressError, HeaderStruct, HttpReadError, InfoLine, ParseBodyHeaders,
 };
 use thiserror::Error;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};

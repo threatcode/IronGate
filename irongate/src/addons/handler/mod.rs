@@ -4,11 +4,11 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use bytes::BytesMut;
+use irongate_derive::{Buffer, CloseAction, FlushStorage, NotifyCommander};
 use tokio::fs::{copy, create_dir};
 use tokio::net::UnixStream;
 use tokio::sync::mpsc::Receiver;
 use tracing::trace;
-use irongate_derive::{Buffer, CloseAction, FlushStorage, NotifyCommander};
 
 use super::error::AddonError;
 use super::message::to_ui::AddonMsg;
@@ -18,7 +18,7 @@ use crate::forward_info::{ForwardInfo, Module};
 use crate::io::inc_dir::{DirError, incremental};
 use crate::io::unix_sock::error::UnixSockError;
 use crate::run::boundary::{
-    Buffer, CloseAction, FlushStorage, HandleCommander, NotifyCommander
+    Buffer, CloseAction, FlushStorage, HandleCommander, NotifyCommander,
 };
 use crate::{ADDONS, CAPACITY_2MB};
 mod impl_from_commander;

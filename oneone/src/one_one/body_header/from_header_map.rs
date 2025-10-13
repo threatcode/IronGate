@@ -4,7 +4,7 @@ use super::BodyHeader;
 use crate::const_headers::*;
 use crate::enums::content_encoding::ContentEncoding;
 use crate::enums::transfer_types::{
-    TransferType, cl_to_transfer_type, parse_and_remove_chunked
+    TransferType, cl_to_transfer_type, parse_and_remove_chunked,
 };
 use crate::one_one::header_map::HeaderMap;
 

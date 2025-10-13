@@ -3,7 +3,7 @@ use std::io::SeekFrom;
 use futures_util::{SinkExt, StreamExt};
 use repeater_ws_handle::RepeaterWsHandle;
 use tokio::io::{
-    AsyncRead, AsyncReadExt, AsyncSeekExt, AsyncWrite, AsyncWriteExt
+    AsyncRead, AsyncReadExt, AsyncSeekExt, AsyncWrite, AsyncWriteExt,
 };
 use tokio::sync::mpsc::{self, Receiver};
 use tokio::{select, spawn};

@@ -2,11 +2,11 @@ use std::fmt::{Debug, Display};
 use std::path::PathBuf;
 
 use bytes::BytesMut;
+use irongate_derive::{CanCommunicate, FileOps, GetRole, Id};
 use oneone::{InfoLine, OneOne};
 use tokio::fs::File;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::mpsc::{Receiver, Sender};
-use irongate_derive::{CanCommunicate, FileOps, GetRole, Id};
 
 use crate::commander::{CommanderRequest, CommanderResponse};
 use crate::history::message::from_commander::CommanderToHistory;

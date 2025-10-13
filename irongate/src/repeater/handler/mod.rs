@@ -3,12 +3,12 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use bytes::BytesMut;
+use irongate_derive::{Buffer, CloseAction, FlushStorage, NotifyCommander};
 use serde_json::{Value, json};
 use tokio::net::UnixStream;
 use tokio::sync::mpsc::{Receiver, Sender};
 use tokio_rustls::TlsConnector;
 use tracing::trace;
-use irongate_derive::{Buffer, CloseAction, FlushStorage, NotifyCommander};
 
 use crate::commander::codec::perform_codec_op;
 use crate::io::unix_sock::error::UnixSockError;
@@ -29,7 +29,7 @@ use crate::forward_info::ForwardInfo;
 use crate::proxy::states::ZStream;
 use crate::repeater::ws::message::RepeaterWsMsg;
 use crate::run::boundary::{
-    Buffer, CloseAction, FlushStorage, HandleCommander, NotifyCommander
+    Buffer, CloseAction, FlushStorage, HandleCommander, NotifyCommander,
 };
 
 // Handler for Repeater side of the PROXY

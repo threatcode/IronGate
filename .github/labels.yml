@@ -1,0 +1,182 @@
+# GitHub Labels Configuration for IronGate
+# This file defines all labels used in the repository for consistent labeling
+
+# Type labels (based on Conventional Commits)
+- name: "type: feat"
+  color: "0e8a16"
+  description: "New feature or enhancement"
+
+- name: "type: fix"
+  color: "d73a4a"
+  description: "Bug fix"
+
+- name: "type: docs"
+  color: "0075ca"
+  description: "Documentation changes"
+
+- name: "type: style"
+  color: "f9d0c4"
+  description: "Code style changes (formatting, etc.)"
+
+- name: "type: refactor"
+  color: "fbca04"
+  description: "Code refactoring without feature changes"
+
+- name: "type: perf"
+  color: "ff6347"
+  description: "Performance improvements"
+
+- name: "type: test"
+  color: "1d76db"
+  description: "Adding or updating tests"
+
+- name: "type: build"
+  color: "5319e7"
+  description: "Build system or dependency changes"
+
+- name: "type: ci"
+  color: "0052cc"
+  description: "CI/CD pipeline changes"
+
+- name: "type: chore"
+  color: "fef2c0"
+  description: "Maintenance tasks"
+
+- name: "type: revert"
+  color: "b60205"
+  description: "Revert previous changes"
+
+# Priority labels
+- name: "priority: critical"
+  color: "b60205"
+  description: "Critical priority - needs immediate attention"
+
+- name: "priority: high"
+  color: "d93f0b"
+  description: "High priority"
+
+- name: "priority: medium"
+  color: "fbca04"
+  description: "Medium priority"
+
+- name: "priority: low"
+  color: "0e8a16"
+  description: "Low priority"
+
+# Status labels
+- name: "status: blocked"
+  color: "d73a4a"
+  description: "Blocked by external dependency"
+
+- name: "status: in-progress"
+  color: "fbca04"
+  description: "Currently being worked on"
+
+- name: "status: needs-review"
+  color: "0052cc"
+  description: "Ready for review"
+
+- name: "status: needs-testing"
+  color: "1d76db"
+  description: "Needs testing"
+
+- name: "status: ready-to-merge"
+  color: "0e8a16"
+  description: "Approved and ready to merge"
+
+# Component labels
+- name: "component: core"
+  color: "5319e7"
+  description: "Core IronGate functionality"
+
+- name: "component: buffer"
+  color: "c2e0c6"
+  description: "Buffer management component"
+
+- name: "component: config"
+  color: "bfd4f2"
+  description: "Configuration system"
+
+- name: "component: addons"
+  color: "f9d0c4"
+  description: "Addon system"
+
+- name: "component: commander"
+  color: "d4c5f9"
+  description: "Command system"
+
+- name: "component: mime"
+  color: "c5def5"
+  description: "MIME type handling"
+
+- name: "component: protocol"
+  color: "fef2c0"
+  description: "Protocol traits and communication"
+
+# Size labels
+- name: "size: XS"
+  color: "c2e0c6"
+  description: "Extra small change (1-10 lines)"
+
+- name: "size: S"
+  color: "bfd4f2"
+  description: "Small change (11-50 lines)"
+
+- name: "size: M"
+  color: "fbca04"
+  description: "Medium change (51-200 lines)"
+
+- name: "size: L"
+  color: "d93f0b"
+  description: "Large change (201-500 lines)"
+
+- name: "size: XL"
+  color: "b60205"
+  description: "Extra large change (500+ lines)"
+
+# Special labels
+- name: "breaking-change"
+  color: "b60205"
+  description: "Contains breaking changes"
+
+- name: "good first issue"
+  color: "7057ff"
+  description: "Good for newcomers"
+
+- name: "help wanted"
+  color: "008672"
+  description: "Extra attention is needed"
+
+- name: "question"
+  color: "d876e3"
+  description: "Further information is requested"
+
+- name: "wontfix"
+  color: "ffffff"
+  description: "This will not be worked on"
+
+- name: "duplicate"
+  color: "cfd3d7"
+  description: "This issue or pull request already exists"
+
+- name: "invalid"
+  color: "e4e669"
+  description: "This doesn't seem right"
+
+# Security labels
+- name: "security"
+  color: "b60205"
+  description: "Security-related issue or fix"
+
+- name: "vulnerability"
+  color: "d73a4a"
+  description: "Security vulnerability"
+
+# Dependencies
+- name: "dependencies"
+  color: "0366d6"
+  description: "Dependency updates"
+
+- name: "rust"
+  color: "dea584"
+  description: "Rust language specific"

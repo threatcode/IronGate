@@ -3,7 +3,7 @@ use crate::CommanderRequest;
 use crate::commander::CommanderResponse;
 use crate::proxy::handler_state::role::Role;
 use crate::proxy::handler_state::{
-    ProxyStateError, QueryCommanderShouldIntercept, ShouldIntercept
+    ProxyStateError, QueryCommanderShouldIntercept, ShouldIntercept,
 };
 
 /* Description:

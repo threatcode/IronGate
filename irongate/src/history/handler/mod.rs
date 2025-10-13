@@ -7,10 +7,10 @@ mod impl_handle_ui;
 use std::fmt::Debug;
 
 use bytes::BytesMut;
+use irongate_derive::{Buffer, NotifyCommander};
 use tokio::fs::{File, OpenOptions};
 use tokio::sync::mpsc::{Receiver, Sender};
 use tracing::trace;
-use irongate_derive::{Buffer, NotifyCommander};
 
 use super::error::HistoryError;
 use super::message::from_commander::CommanderToHistory;

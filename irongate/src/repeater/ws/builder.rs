@@ -12,7 +12,7 @@ use crate::io::inc_dir::DirError;
 use crate::proxy::server_info::json::ServerInfoJson;
 use crate::proxy::server_info::scheme::Scheme;
 use crate::repeater::file_builder::{
-    REPEATER_HTTP_FILENAME_REQ, build_repeater_dest
+    REPEATER_HTTP_FILENAME_REQ, build_repeater_dest,
 };
 
 #[derive(Debug, Error)]

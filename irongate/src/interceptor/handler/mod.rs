@@ -1,9 +1,9 @@
 use std::fmt::Debug;
 
 use bytes::BytesMut;
+use irongate_derive::{Buffer, CloseAction, FlushStorage};
 use tokio::net::UnixStream;
 use tokio::sync::mpsc::{Receiver, Sender};
-use irongate_derive::{Buffer, CloseAction, FlushStorage};
 
 use super::message::from_ui::InterUIOps;
 use super::message::to_ui::InterToUI;

@@ -1,0 +1,136 @@
+name: Conventional Commits
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main, develop]
+
+jobs:
+  conventional-commits:
+    name: Validate Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR title (for PRs)
+        if: github.event_name == 'pull_request'
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            style
+            refactor
+            perf
+            test
+            build
+            ci
+            chore
+            revert
+          scopes: |
+            core
+            buffer
+            config
+            addons
+            commander
+            mime
+            protocol
+            deps
+          requireScope: false
+          disallowScopes: |
+            release
+          subjectPattern: ^(?![A-Z]).+$
+          subjectPatternError: |
+            The subject "{subject}" found in the pull request title "{title}"
+            didn't match the configured pattern. Please ensure that the subject
+            doesn't start with an uppercase character.
+          wip: true
+          validateSingleCommit: false
+
+      - name: Validate commit messages
+        uses: wagoid/commitlint-github-action@v5
+        with:
+          configFile: .commitlintrc.json
+          failOnWarnings: false
+
+  label-pr:
+    name: Auto-label PR
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Label PR based on title
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const title = context.payload.pull_request.title;
+            const labels = [];
+            
+            // Extract type from conventional commit format
+            const typeMatch = title.match(/^(\w+)(\(.+\))?:/);
+            if (typeMatch) {
+              const type = typeMatch[1];
+              labels.push(`type: ${type}`);
+              
+              // Add breaking change label if present
+              if (title.includes('!:') || title.includes('BREAKING CHANGE')) {
+                labels.push('breaking-change');
+              }
+              
+              // Extract scope if present
+              const scopeMatch = title.match(/\((.+)\)/);
+              if (scopeMatch) {
+                const scope = scopeMatch[1];
+                labels.push(`component: ${scope}`);
+              }
+            }
+            
+            // Add size label based on changed files
+            const { data: files } = await github.rest.pulls.listFiles({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
+            
+            const totalChanges = files.reduce((sum, file) => sum + file.changes, 0);
+            
+            if (totalChanges <= 10) labels.push('size: XS');
+            else if (totalChanges <= 50) labels.push('size: S');
+            else if (totalChanges <= 200) labels.push('size: M');
+            else if (totalChanges <= 500) labels.push('size: L');
+            else labels.push('size: XL');
+            
+            // Apply labels
+            if (labels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.payload.pull_request.number,
+                labels: labels
+              });
+            }
+
+  sync-labels:
+    name: Sync Repository Labels
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Sync labels
+        uses: EndBug/label-sync@v2
+        with:
+          config-file: .github/labels.yml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          delete-other-labels: false

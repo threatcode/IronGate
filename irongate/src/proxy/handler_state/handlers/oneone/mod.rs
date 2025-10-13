@@ -17,11 +17,11 @@ pub mod oneonestruct;
 use buffer::Cursor;
 use bytes::BytesMut;
 use oneone::{
-    InfoLine, OneOne, OneOneState, ParseBodyHeaders, Request, Response
+    InfoLine, OneOne, OneOneState, ParseBodyHeaders, Request, Response,
 };
 use oneonestruct::*;
 use tokio::io::{
-    AsyncReadExt, AsyncWriteExt, BufReader, copy_bidirectional_with_sizes
+    AsyncReadExt, AsyncWriteExt, BufReader, copy_bidirectional_with_sizes,
 };
 use tracing::trace;
 mod error;

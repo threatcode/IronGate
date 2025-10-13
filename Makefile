@@ -1,6 +1,6 @@
 mkscripts := $(CURDIR)/mkscripts
 DIR := irongate
-REQUIRED-BINS := getfattr openssl tmux vim
+REQUIRED-BINS := $(if $(shell uname | grep -q Darwin && echo 1),xattr,getfattr) openssl tmux vim
 CARGO-VERSION := $(shell cargo --version 2>/dev/null)
 
 all: check-binaries vim-features configuration ca build

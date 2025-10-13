@@ -1,5 +1,5 @@
 use tokio::sync::mpsc::{
-    Receiver, Sender, {self}
+    Receiver, Sender, {self},
 };
 
 use super::http_comm::HttpComm;

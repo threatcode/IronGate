@@ -1,0 +1,133 @@
+name: Semantic Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  release:
+    name: Semantic Release
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install semantic-release
+        run: |
+          npm install -g semantic-release
+          npm install -g @semantic-release/changelog
+          npm install -g @semantic-release/git
+          npm install -g @semantic-release/github
+          npm install -g @semantic-release/exec
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run semantic release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: semantic-release
+
+  update-changelog:
+    name: Update Changelog
+    runs-on: ubuntu-latest
+    needs: release
+    if: success()
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate changelog
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            
+            // Get all releases
+            const { data: releases } = await github.rest.repos.listReleases({
+              owner,
+              repo,
+              per_page: 100
+            });
+            
+            if (releases.length === 0) return;
+            
+            // Generate changelog content
+            let changelog = '# Changelog\n\n';
+            changelog += 'All notable changes to this project will be documented in this file.\n\n';
+            changelog += 'The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),\n';
+            changelog += 'and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n';
+            
+            for (const release of releases) {
+              if (release.draft) continue;
+              
+              changelog += `## [${release.tag_name}] - ${release.published_at.split('T')[0]}\n\n`;
+              
+              if (release.body) {
+                // Parse release body for conventional commit types
+                const body = release.body;
+                const sections = {
+                  'Added': [],
+                  'Changed': [],
+                  'Deprecated': [],
+                  'Removed': [],
+                  'Fixed': [],
+                  'Security': []
+                };
+                
+                // Extract commits from release body
+                const lines = body.split('\n');
+                for (const line of lines) {
+                  if (line.startsWith('* feat')) {
+                    sections['Added'].push(line.substring(2));
+                  } else if (line.startsWith('* fix')) {
+                    sections['Fixed'].push(line.substring(2));
+                  } else if (line.startsWith('* perf')) {
+                    sections['Changed'].push(line.substring(2));
+                  } else if (line.startsWith('* refactor')) {
+                    sections['Changed'].push(line.substring(2));
+                  } else if (line.startsWith('* security')) {
+                    sections['Security'].push(line.substring(2));
+                  } else if (line.startsWith('* ')) {
+                    sections['Changed'].push(line.substring(2));
+                  }
+                }
+                
+                // Add sections to changelog
+                for (const [section, items] of Object.entries(sections)) {
+                  if (items.length > 0) {
+                    changelog += `### ${section}\n\n`;
+                    for (const item of items) {
+                      changelog += `${item}\n`;
+                    }
+                    changelog += '\n';
+                  }
+                }
+              }
+            }
+            
+            // Write changelog to file
+            const fs = require('fs');
+            fs.writeFileSync('CHANGELOG.md', changelog);
+            
+            console.log('Generated changelog with', releases.length, 'releases');

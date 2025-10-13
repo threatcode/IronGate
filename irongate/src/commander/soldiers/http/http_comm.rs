@@ -1,5 +1,5 @@
-use tokio::sync::mpsc::Sender;
 use irongate_derive::Id;
+use tokio::sync::mpsc::Sender;
 
 use crate::commander::communicate::response::CommanderResponse;
 use crate::id::Id;

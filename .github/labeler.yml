@@ -1,0 +1,97 @@
+# PR Labeler Configuration
+# Automatically labels PRs based on changed files
+
+# Component labels based on file paths
+'component: core':
+  - 'irongate/src/**/*'
+  - 'irongate/Cargo.toml'
+
+'component: buffer':
+  - 'buffer/**/*'
+
+'component: config':
+  - 'config/**/*'
+  - 'irongate/src/config/**/*'
+
+'component: addons':
+  - 'irongate/src/addons/**/*'
+
+'component: commander':
+  - 'irongate/src/commander/**/*'
+
+'component: mime':
+  - 'mime/**/*'
+
+'component: protocol':
+  - 'protocol_traits/**/*'
+
+'component: derive':
+  - 'irongate-derive/**/*'
+
+'component: oneone':
+  - 'oneone/**/*'
+
+# Documentation changes
+'type: docs':
+  - '**/*.md'
+  - 'docs/**/*'
+  - '**/*.rst'
+  - '**/*.txt'
+  - 'LICENSE'
+  - 'CODE_OF_CONDUCT.md'
+
+# Build and CI changes
+'type: build':
+  - 'Cargo.toml'
+  - 'Cargo.lock'
+  - '**/Cargo.toml'
+  - 'Makefile'
+  - 'rustfmt.toml'
+  - 'Dockerfile'
+  - '.dockerignore'
+
+'type: ci':
+  - '.github/**/*'
+  - '.gitignore'
+
+# Test changes
+'type: test':
+  - 'tests/**/*'
+  - '**/tests/**/*'
+  - '**/benches/**/*'
+  - '**/*_test.rs'
+  - '**/*test*.rs'
+
+# Dependencies
+'dependencies':
+  - 'Cargo.lock'
+  - '**/Cargo.toml'
+
+# Assets and media
+'assets':
+  - 'assets/**/*'
+  - '**/*.png'
+  - '**/*.jpg'
+  - '**/*.jpeg'
+  - '**/*.gif'
+  - '**/*.svg'
+
+# Scripts and tools
+'scripts':
+  - 'mkscripts/**/*'
+  - '**/*.sh'
+
+# Configuration files
+'config':
+  - '**/*.toml'
+  - '**/*.yml'
+  - '**/*.yaml'
+  - '**/*.json'
+  - '**/*.conf'
+
+# Rust specific
+'rust':
+  - '**/*.rs'
+  - 'Cargo.toml'
+  - 'Cargo.lock'
+  - 'rustfmt.toml'

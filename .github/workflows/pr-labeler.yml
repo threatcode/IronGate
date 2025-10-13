@@ -1,0 +1,191 @@
+name: PR Labeler
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  label-pr:
+    name: Label Pull Request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Label based on changed files
+        uses: actions/labeler@v5
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          configuration-path: .github/labeler.yml
+          sync-labels: true
+
+      - name: Advanced PR Analysis and Labeling
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const prNumber = context.payload.pull_request.number;
+            const title = context.payload.pull_request.title;
+            const body = context.payload.pull_request.body || '';
+            const isDraft = context.payload.pull_request.draft;
+            
+            const labelsToAdd = [];
+            const labelsToRemove = [];
+            
+            // Get PR files and calculate changes
+            const { data: files } = await github.rest.pulls.listFiles({
+              owner,
+              repo,
+              pull_number: prNumber,
+            });
+            
+            const totalChanges = files.reduce((sum, file) => sum + file.changes, 0);
+            const addedLines = files.reduce((sum, file) => sum + file.additions, 0);
+            const deletedLines = files.reduce((sum, file) => sum + file.deletions, 0);
+            
+            // Size labeling
+            const sizeLabels = ['size: XS', 'size: S', 'size: M', 'size: L', 'size: XL'];
+            sizeLabels.forEach(label => labelsToRemove.push(label));
+            
+            if (totalChanges <= 10) labelsToAdd.push('size: XS');
+            else if (totalChanges <= 50) labelsToAdd.push('size: S');
+            else if (totalChanges <= 200) labelsToAdd.push('size: M');
+            else if (totalChanges <= 500) labelsToAdd.push('size: L');
+            else labelsToAdd.push('size: XL');
+            
+            // Priority based on keywords in title/body
+            const highPriorityKeywords = ['critical', 'urgent', 'hotfix', 'security', 'vulnerability'];
+            const mediumPriorityKeywords = ['important', 'enhancement', 'feature'];
+            
+            const text = (title + ' ' + body).toLowerCase();
+            
+            if (highPriorityKeywords.some(keyword => text.includes(keyword))) {
+              labelsToAdd.push('priority: high');
+            } else if (mediumPriorityKeywords.some(keyword => text.includes(keyword))) {
+              labelsToAdd.push('priority: medium');
+            } else {
+              labelsToAdd.push('priority: low');
+            }
+            
+            // Security-related changes
+            const securityKeywords = ['security', 'vulnerability', 'cve', 'exploit', 'auth', 'permission'];
+            if (securityKeywords.some(keyword => text.includes(keyword))) {
+              labelsToAdd.push('security');
+            }
+            
+            // Breaking changes detection
+            if (title.includes('!:') || text.includes('breaking change') || text.includes('breaking:')) {
+              labelsToAdd.push('breaking-change');
+            }
+            
+            // Performance related
+            if (text.includes('perf') || text.includes('performance') || text.includes('optimization')) {
+              labelsToAdd.push('type: perf');
+            }
+            
+            // Documentation heavy PRs
+            const docFiles = files.filter(file => 
+              file.filename.endsWith('.md') || 
+              file.filename.endsWith('.rst') || 
+              file.filename.includes('doc')
+            );
+            
+            if (docFiles.length > 0 && docFiles.length === files.length) {
+              labelsToAdd.push('type: docs');
+            }
+            
+            // Test-only changes
+            const testFiles = files.filter(file => 
+              file.filename.includes('test') || 
+              file.filename.includes('spec') ||
+              file.filename.startsWith('tests/')
+            );
+            
+            if (testFiles.length > 0 && testFiles.length === files.length) {
+              labelsToAdd.push('type: test');
+            }
+            
+            // Large deletions (cleanup/refactor)
+            if (deletedLines > addedLines * 2) {
+              labelsToAdd.push('cleanup');
+            }
+            
+            // Draft PR handling
+            if (isDraft) {
+              labelsToAdd.push('status: in-progress');
+            } else {
+              labelsToAdd.push('status: needs-review');
+              labelsToRemove.push('status: in-progress');
+            }
+            
+            // Dependencies updates
+            const depFiles = files.filter(file => 
+              file.filename === 'Cargo.lock' || 
+              file.filename.endsWith('Cargo.toml')
+            );
+            
+            if (depFiles.length > 0) {
+              labelsToAdd.push('dependencies');
+            }
+            
+            // Remove existing labels that might conflict
+            try {
+              const { data: currentLabels } = await github.rest.issues.listLabelsOnIssue({
+                owner,
+                repo,
+                issue_number: prNumber,
+              });
+              
+              const currentLabelNames = currentLabels.map(label => label.name);
+              const toRemove = labelsToRemove.filter(label => currentLabelNames.includes(label));
+              
+              for (const label of toRemove) {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: prNumber,
+                  name: label
+                });
+              }
+            } catch (error) {
+              console.log('Error removing labels:', error.message);
+            }
+            
+            // Add new labels
+            if (labelsToAdd.length > 0) {
+              try {
+                await github.rest.issues.addLabels({
+                  owner,
+                  repo,
+                  issue_number: prNumber,
+                  labels: labelsToAdd
+                });
+              } catch (error) {
+                console.log('Error adding labels:', error.message);
+              }
+            }
+            
+            // Comment with PR analysis
+            const analysisComment = `
+            ## 🤖 PR Analysis
+            
+            **Size**: ${totalChanges} total changes (+${addedLines}/-${deletedLines})
+            **Files changed**: ${files.length}
+            **Components affected**: ${files.map(f => f.filename.split('/')[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ')}
+            
+            **Auto-applied labels**: ${labelsToAdd.join(', ')}
+            `;
+            
+            // Only comment on newly opened PRs to avoid spam
+            if (context.payload.action === 'opened') {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body: analysisComment
+              });
+            }

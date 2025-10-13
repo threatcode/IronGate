@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 use std::fs::{
-    File, {self}
+    File, {self},
 };
 use std::io::Write;
 

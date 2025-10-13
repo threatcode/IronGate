@@ -13,7 +13,7 @@ use protocol_traits::Frame;
 use self::header_map::HeaderMap;
 use self::header_map::header::Header;
 use crate::const_headers::{
-    CONNECTION, KEEP_ALIVE, PROXY_CONNECTION, TRAILER
+    CONNECTION, KEEP_ALIVE, PROXY_CONNECTION, TRAILER,
 };
 use crate::error::HttpReadError;
 use crate::{InfoLine, Response};
