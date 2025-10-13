@@ -36,7 +36,7 @@ rustls-pemfile = "2.2.0"
 rustls-pki-types = "1.11.0"
 tokio = { version = "1.44.1", features = ["full", "tracing"] }
 tokio-rustls = { version = "0.26.2"}
-tokio-tungstenite = "0.26.2"
+tokio-tungstenite = "0.28.0"
 tokio-util = { version = "0.7.14", features = ["rt"] }
 webpki-roots = "0.26.8"
 wildcard = "0.3.0"
