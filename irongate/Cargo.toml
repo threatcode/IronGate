@@ -30,7 +30,7 @@ chrono = "0.4.40"
 form_urlencoded = "1.2.1"
 futures-util = "0.3.31"
 http = "1.3.1"
-openssl = { version = "0.10.71", features = ["vendored"] }
+openssl = { version = "0.10.74", features = ["vendored"] }
 rcgen = { version = "0.13.2", features = ["pem", "x509-parser"] }
 rustls-pemfile = "2.2.0"
 rustls-pki-types = "1.11.0"
